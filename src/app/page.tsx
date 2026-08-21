@@ -1,289 +1,194 @@
 "use client"
 
-import { motion } from "framer-motion"
-import Link from "next/link"
-import {
-  Gamepad2, Trophy, ArrowRight, Zap, Star, Users,
-  Target, Crosshair, Grid3x3, Puzzle, Bomb, Bird,
-  ChevronRight, Sparkles, TrendingUp, Clock
-} from "lucide-react"
+import { useEffect, useMemo, useRef, useState } from "react"
+import gsap from "gsap"
 
-const FEATURED_GAMES = [
-  { id: "snake", name: "Snake", emoji: "🐍", desc: "Navigate the snake, eat food, grow longer. Don't hit the walls!", color: "from-green-500/20 to-emerald-500/10", difficulty: "Easy", players: "12.4K" },
-  { id: "2048", name: "2048", emoji: "🔢", desc: "Slide numbered tiles and merge them to reach the elusive 2048.", color: "from-yellow-500/20 to-amber-500/10", difficulty: "Medium", players: "9.8K" },
-  { id: "tic-tac-toe", name: "Tic Tac Toe", emoji: "⭕", desc: "Challenge the AI in this classic strategy game. Can you win?", color: "from-red-500/20 to-rose-500/10", difficulty: "Easy", players: "15.1K" },
-  { id: "memory-match", name: "Memory Match", emoji: "🃏", desc: "Flip cards, find pairs, and test your memory under pressure.", color: "from-pink-500/20 to-fuchsia-500/10", difficulty: "Medium", players: "7.2K" },
-  { id: "flappy-bird", name: "Flappy Bird", emoji: "🐦", desc: "Tap to fly through narrow pipe gaps. How far can you go?", color: "from-cyan-500/20 to-sky-500/10", difficulty: "Hard", players: "18.6K" },
-  { id: "minesweeper", name: "Minesweeper", emoji: "💣", desc: "Clear the minefield without detonating any hidden bombs.", color: "from-gray-500/20 to-slate-500/10", difficulty: "Hard", players: "6.3K" },
+const FLOWERS = [
+  { name: "Thumba", note: "Pure White", color: "#FFFFFF" },
+  { name: "Chethi / Thechi", note: "Crimson Red", color: "#DC2626" },
+  { name: "Jamanthi", note: "Vibrant Yellow", color: "#FBBF24" },
+  { name: "Marigold", note: "Deep Orange", color: "#EA580C" },
+  { name: "Shankhupushpam", note: "Royal Indigo", color: "#2563EB" },
+  { name: "Mulla / Jasmine", note: "Soft Cream", color: "#FEF3C7" },
+  { name: "Thulasi", note: "Herbal Green", color: "#15803D" },
 ]
 
-const STATS = [
-  { label: "Active Players", value: "24,500+", icon: Users },
-  { label: "Games Played", value: "1.2M+", icon: Gamepad2 },
-  { label: "Scores Posted", value: "890K+", icon: TrendingUp },
-  { label: "Avg Session", value: "18 min", icon: Clock },
+const TIMELINE = [
+  ["Atham", "The first pookkalam is laid, small and precise, welcoming Mahabali's journey home."],
+  ["Chithira", "Homes are polished, thresholds washed, and fresh petals expand the floral ring."],
+  ["Chodhi", "Markets glow with kasavu, brass lamps, banana leaves, and new-cloth rituals."],
+  ["Vishakam", "Sadhya planning begins; pickles, chips, and jaggery-sweet preparations come alive."],
+  ["Anizham", "The pulse quickens as snake boats cut through Kerala's backwaters."],
+  ["Thriketa", "Families gather, stories return, and courtyards become shared canvases."],
+  ["Moolam", "Temple feasts, folk performances, and community pookkalams fill the day."],
+  ["Pooradam", "Clay Onathappan figures are placed with reverence at the centre of celebration."],
+  ["Uthradam", "First Onam: provisions arrive, kitchens hum, and anticipation peaks."],
+  ["Thiruvonam", "The grand day: pookkalam, sadhya, games, visits, and abundance."],
 ]
 
-const STEPS = [
-  { step: "01", title: "Create Account", desc: "Sign up in seconds with email — completely free.", icon: Sparkles, color: "text-neon-blue" },
-  { step: "02", title: "Pick a Game", desc: "Choose from our growing library of polished mini-games.", icon: Gamepad2, color: "text-neon-purple" },
-  { step: "03", title: "Compete & Climb", desc: "Set high scores, earn XP, and climb the global leaderboards.", icon: Trophy, color: "text-neon-green" },
-]
+const DISHES = ["Matta rice", "Parippu", "Sambar", "Rasam", "Kaalan", "Olan", "Avial", "Thoran", "Erissery", "Kootu curry", "Pachadi", "Kichadi", "Inji puli", "Mango pickle", "Naranga achar", "Pappadam", "Banana chips", "Sharkara varatti", "Upperi", "Neyy", "Moru", "Curd", "Pazham", "Ada pradhaman", "Palada payasam", "Parippu payasam"]
 
-const container = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.08, delayChildren: 0.1 } },
+function polarToCartesian(cx: number, cy: number, r: number, angle: number) {
+  const a = ((angle - 90) * Math.PI) / 180
+  return { x: cx + r * Math.cos(a), y: cy + r * Math.sin(a) }
 }
-const item = {
-  hidden: { y: 24, opacity: 0 },
-  visible: { y: 0, opacity: 1, transition: { duration: 0.5 } },
+
+function ringSegmentPath(inner: number, outer: number, start: number, end: number) {
+  const c = 250
+  const p1 = polarToCartesian(c, c, outer, start)
+  const p2 = polarToCartesian(c, c, outer, end)
+  const p3 = polarToCartesian(c, c, inner, end)
+  const p4 = polarToCartesian(c, c, inner, start)
+  const large = end - start > 180 ? 1 : 0
+  return `M ${p1.x} ${p1.y} A ${outer} ${outer} 0 ${large} 1 ${p2.x} ${p2.y} L ${p3.x} ${p3.y} A ${inner} ${inner} 0 ${large} 0 ${p4.x} ${p4.y} Z`
+}
+
+function petalPath(inner: number, outer: number, start: number, end: number) {
+  const c = 250
+  const mid = (start + end) / 2
+  const p1 = polarToCartesian(c, c, inner, start)
+  const p2 = polarToCartesian(c, c, outer, mid)
+  const p3 = polarToCartesian(c, c, inner, end)
+  return `M ${p1.x} ${p1.y} Q ${p2.x} ${p2.y} ${p3.x} ${p3.y} Q ${c} ${c} ${p1.x} ${p1.y} Z`
+}
+
+const makeSegments = () => {
+  const segments: { id: string; path: string; base: string }[] = []
+  for (let i = 0; i < 24; i++) segments.push({ id: `outer-${i}`, path: ringSegmentPath(194, 232, i * 15, (i + 1) * 15), base: i % 2 ? "#FBBF24" : "#EA580C" })
+  for (let i = 0; i < 16; i++) segments.push({ id: `lotus-${i}`, path: petalPath(92, 192, i * 22.5, (i + 1) * 22.5), base: i % 2 ? "#FEF3C7" : "#DC2626" })
+  for (let i = 0; i < 12; i++) segments.push({ id: `middle-${i}`, path: ringSegmentPath(76, 122, i * 30, (i + 1) * 30), base: i % 3 === 0 ? "#15803D" : "#FBBF24" })
+  for (let i = 0; i < 8; i++) segments.push({ id: `inner-${i}`, path: petalPath(24, 74, i * 45, (i + 1) * 45), base: i % 2 ? "#FFFFFF" : "#2563EB" })
+  return segments
 }
 
 export default function Home() {
+  const segments = useMemo(() => makeSegments(), [])
+  const initialColors = useMemo(() => Object.fromEntries(segments.map((s) => [s.id, s.base])), [segments])
+  const [selected, setSelected] = useState(FLOWERS[2])
+  const [colors, setColors] = useState<Record<string, string>>(initialColors)
+  const [audioOn, setAudioOn] = useState(false)
+  const svgRef = useRef<SVGSVGElement | null>(null)
+
+  useEffect(() => {
+    gsap.fromTo(".reveal", { y: 28, opacity: 0 }, { y: 0, opacity: 1, duration: 0.9, stagger: 0.08, ease: "power3.out" })
+    gsap.to(".scroll-mark", { y: 10, repeat: -1, yoyo: true, duration: 1.2, ease: "sine.inOut" })
+  }, [])
+
+  const randomize = () => {
+    const traditional = ["#FFFFFF", "#FBBF24", "#EA580C", "#DC2626", "#15803D", "#FEF3C7"]
+    setColors(Object.fromEntries(segments.map((s, i) => [s.id, traditional[(i + Math.floor(Math.random() * traditional.length)) % traditional.length]])))
+  }
+
+  const downloadSvg = () => {
+    if (!svgRef.current) return
+    const svg = new XMLSerializer().serializeToString(svgRef.current)
+    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }))
+    const a = document.createElement("a")
+    a.href = url
+    a.download = "athapookkalam-onam-2026.svg"
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
+  const downloadPng = () => {
+    if (!svgRef.current) return
+    const svg = new XMLSerializer().serializeToString(svgRef.current)
+    const img = new Image()
+    const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml;charset=utf-8" }))
+    img.onload = () => {
+      const canvas = document.createElement("canvas")
+      canvas.width = 1200
+      canvas.height = 1200
+      const ctx = canvas.getContext("2d")
+      if (!ctx) return
+      ctx.fillStyle = "#0C1B13"
+      ctx.fillRect(0, 0, canvas.width, canvas.height)
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+      const a = document.createElement("a")
+      a.href = canvas.toDataURL("image/png")
+      a.download = "athapookkalam-onam-2026.png"
+      a.click()
+      URL.revokeObjectURL(url)
+    }
+    img.src = url
+  }
+
   return (
-    <div className="flex flex-col w-full">
+    <div className="min-h-screen bg-[#0C1B13] text-[#FDFBF7]">
+      <header className="fixed inset-x-0 top-0 z-50 border-b border-[#C5A059]/20 bg-[#0C1B13]/82 backdrop-blur-xl">
+        <nav className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 lg:px-8">
+          <a href="#hero" className="font-serif text-lg tracking-[0.32em] text-[#C5A059]">ONAM 2026</a>
+          <div className="hidden items-center gap-7 text-xs font-semibold uppercase tracking-[0.18em] text-[#FDFBF7]/70 md:flex">
+            <a href="#pookkalam" className="hover:text-[#C5A059]">Pookkalam</a><a href="#timeline" className="hover:text-[#C5A059]">10 Days</a><a href="#sadhya" className="hover:text-[#C5A059]">Sadhya</a><a href="#culture" className="hover:text-[#C5A059]">Vallam Kali</a>
+          </div>
+          <button onClick={() => setAudioOn((value) => !value)} aria-pressed={audioOn} className="rounded-full border border-[#C5A059]/40 px-4 py-2 text-xs uppercase tracking-widest text-[#C5A059] transition hover:bg-[#C5A059] hover:text-[#0C1B13]">Audio {audioOn ? "On" : "Off"}</button>
+        </nav>
+      </header>
 
-      {/* ═══════════════════════ HERO ═══════════════════════ */}
-      <section className="relative min-h-[92vh] flex items-center justify-center overflow-hidden">
-        {/* Radial gradient backdrop */}
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(179,71,234,0.08)_0%,transparent_70%)]" />
-
-        <div className="relative z-10 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          {/* Badge */}
-          <motion.div
-            initial={{ y: -20, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.5 }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-neon-purple/10 border border-neon-purple/20 text-neon-purple text-sm font-medium mb-8"
-          >
-            <Sparkles size={14} />
-            Free to Play — No Downloads Required
-          </motion.div>
-
-          <motion.h1
-            initial={{ y: 30, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.15 }}
-            className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-black leading-[0.95] tracking-tight mb-8"
-          >
-            Play. Compete.
-            <br />
-            <span className="neon-text">Conquer.</span>
-          </motion.h1>
-
-          <motion.p
-            initial={{ y: 30, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.3 }}
-            className="text-lg sm:text-xl text-gray-400 max-w-2xl mx-auto mb-12 leading-relaxed"
-          >
-            The ultimate browser-based gaming platform. Instant access to classic mini-games with global leaderboards, XP progression, and achievements.
-          </motion.p>
-
-          <motion.div
-            initial={{ y: 30, opacity: 0 }}
-            animate={{ y: 0, opacity: 1 }}
-            transition={{ duration: 0.6, delay: 0.45 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4"
-          >
-            <Link href="/games">
-              <button className="btn-glow flex items-center gap-2 group text-white">
-                Start Playing <ArrowRight className="group-hover:translate-x-1 transition-transform" size={20} />
-              </button>
-            </Link>
-            <Link href="/register">
-              <button className="btn-outline">
-                Create Free Account
-              </button>
-            </Link>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════ STATS BAR ═══════════════════════ */}
-      <section className="relative z-10 -mt-8">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ y: 30, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true }}
-            className="glass-card-static p-2 neon-border"
-          >
-            <div className="grid grid-cols-2 md:grid-cols-4">
-              {STATS.map((stat, i) => {
-                const Icon = stat.icon
-                return (
-                  <div key={i} className={`flex flex-col items-center py-5 px-4 ${i < STATS.length - 1 ? "md:border-r border-gaming-border/30" : ""}`}>
-                    <Icon size={18} className="text-neon-blue mb-2" />
-                    <p className="text-xl sm:text-2xl font-black text-white">{stat.value}</p>
-                    <p className="text-xs text-gray-500 font-medium mt-1">{stat.label}</p>
-                  </div>
-                )
-              })}
+      <section id="hero" className="relative isolate flex min-h-screen items-center overflow-hidden pt-16">
+        <div className="absolute inset-0 -z-20 bg-[url('https://images.unsplash.com/photo-1602216056096-3b40cc0c9944?auto=format&fit=crop&w=1800&q=85')] bg-cover bg-center opacity-35" />
+        <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0C1B13_0%,rgba(12,27,19,.86)_42%,rgba(12,27,19,.28)_100%)]" />
+        <div className="mx-auto grid max-w-7xl items-end gap-12 px-5 py-24 lg:grid-cols-[1.05fr_.95fr] lg:px-8">
+          <div>
+            <p className="reveal mb-5 text-sm font-bold uppercase tracking-[0.38em] text-[#C5A059]">Kerala&apos;s harvest festival, reimagined</p>
+            <h1 className="reveal max-w-4xl font-serif text-6xl leading-[0.92] text-[#FDFBF7] sm:text-7xl lg:text-8xl">A season of petals, kasavu light, and homecoming.</h1>
+            <p className="reveal mt-8 max-w-2xl text-lg leading-8 text-[#FDFBF7]/76">An editorial Onam experience with a tactile Athapookkalam colorizer, ten-day ritual timeline, grand sadhya notes, and living heritage from Kerala&apos;s waterways and streets.</p>
+            <div className="reveal mt-10 flex flex-wrap gap-4">
+              <a href="#pookkalam" className="rounded-full bg-[#C5A059] px-7 py-3 font-bold text-[#0C1B13] shadow-[0_12px_50px_rgba(197,160,89,.2)] transition hover:bg-[#D97706]">Design Your Athapookkalam</a>
+              <a href="#timeline" className="rounded-full border border-[#FDFBF7]/25 px-7 py-3 font-bold text-[#FDFBF7] transition hover:border-[#C5A059] hover:text-[#C5A059]">Explore the 10 days</a>
             </div>
-          </motion.div>
+          </div>
+          <div className="reveal rounded-[2rem] border border-[#C5A059]/25 bg-[#14281D]/75 p-4 shadow-2xl backdrop-blur">
+            <div className="min-h-[480px] rounded-[1.5rem] bg-[url('https://images.unsplash.com/photo-1606293926075-69a00dbfde81?auto=format&fit=crop&w=1200&q=85')] bg-cover bg-center" />
+            <p className="mt-4 px-2 text-sm leading-6 text-[#FDFBF7]/65">Banana leaf green, brass lamps, marigold, jasmine, and rice flour geometries set the visual language.</p>
+          </div>
         </div>
+        <div className="scroll-mark absolute bottom-7 left-1/2 h-11 w-6 rounded-full border border-[#C5A059]/50 p-1"><span className="block h-2 w-2 rounded-full bg-[#C5A059]" /></div>
       </section>
 
-      {/* ═══════════════════════ HOW IT WORKS ═══════════════════════ */}
-      <section className="py-28 relative">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <p className="text-sm font-bold uppercase tracking-widest text-neon-blue mb-3">Getting Started</p>
-            <h2 className="text-3xl sm:text-4xl font-black">How It Works</h2>
-          </motion.div>
-
-          <motion.div
-            variants={container}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 md:grid-cols-3 gap-6"
-          >
-            {STEPS.map((s) => {
-              const Icon = s.icon
-              return (
-                <motion.div key={s.step} variants={item} className="glass-card p-8 text-center group">
-                  <div className="w-14 h-14 mx-auto mb-6 rounded-2xl bg-gaming-surface border border-gaming-border/50 flex items-center justify-center group-hover:scale-110 transition-transform">
-                    <Icon size={24} className={s.color} />
-                  </div>
-                  <span className="text-xs font-bold text-gray-600 tracking-widest">STEP {s.step}</span>
-                  <h3 className="text-xl font-bold mt-2 mb-3 text-white">{s.title}</h3>
-                  <p className="text-gray-500 text-sm leading-relaxed">{s.desc}</p>
-                </motion.div>
-              )
-            })}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════ FEATURES ═══════════════════════ */}
-      <section className="py-28 relative bg-gaming-surface/20">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true }}
-            className="text-center mb-16"
-          >
-            <p className="text-sm font-bold uppercase tracking-widest text-neon-purple mb-3">Why Nexus?</p>
-            <h2 className="text-3xl sm:text-4xl font-black">Built for Gamers</h2>
-          </motion.div>
-
-          <motion.div
-            variants={container}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            {[
-              { icon: Zap, title: "Instant Play", desc: "No downloads, no installs. Jump straight into any game from your browser.", color: "text-neon-blue" },
-              { icon: Trophy, title: "Global Leaderboards", desc: "Compete against players worldwide. Daily, weekly, and all-time rankings.", color: "text-neon-purple" },
-              { icon: Star, title: "XP & Achievements", desc: "Earn experience, level up your profile, and unlock exclusive badges.", color: "text-neon-green" },
-              { icon: Target, title: "Skill-Based", desc: "Every game rewards skill. Practice, improve, and prove you're the best.", color: "text-neon-orange" },
-              { icon: Users, title: "Community", desc: "Join thousands of players in a growing competitive gaming community.", color: "text-neon-pink" },
-              { icon: Sparkles, title: "Always Free", desc: "No paywalls, no subscriptions. Every game and feature is 100% free.", color: "text-neon-yellow" },
-            ].map((f, i) => {
-              const Icon = f.icon
-              return (
-                <motion.div key={i} variants={item} className="glass-card p-7 group">
-                  <div className="w-12 h-12 rounded-xl bg-gaming-surface border border-gaming-border/50 flex items-center justify-center mb-5 group-hover:scale-110 transition-transform">
-                    <Icon size={22} className={f.color} />
-                  </div>
-                  <h3 className="text-lg font-bold mb-2 text-white">{f.title}</h3>
-                  <p className="text-gray-500 text-sm leading-relaxed">{f.desc}</p>
-                </motion.div>
-              )
-            })}
-          </motion.div>
-        </div>
-      </section>
-
-      {/* ═══════════════════════ GAME LIBRARY ═══════════════════════ */}
-      <section className="py-28 relative">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <motion.div
-            initial={{ y: 20, opacity: 0 }}
-            whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true }}
-            className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-12 gap-4"
-          >
-            <div>
-              <p className="text-sm font-bold uppercase tracking-widest text-neon-green mb-3">Game Library</p>
-              <h2 className="text-3xl sm:text-4xl font-black">Pick Your Challenge</h2>
+      <section id="pookkalam" className="border-y border-[#C5A059]/15 bg-[#14281D] py-24">
+        <div className="mx-auto max-w-7xl px-5 lg:px-8">
+          <div className="mb-12 grid gap-6 lg:grid-cols-[.9fr_1.1fr]">
+            <div><p className="text-sm font-bold uppercase tracking-[0.32em] text-[#D97706]">Interactive mini-game</p><h2 className="mt-4 font-serif text-5xl text-[#FDFBF7]">Design Your Athapookkalam</h2></div>
+            <p className="text-lg leading-8 text-[#FDFBF7]/70">Select an authentic flower tone, then click individual petals, rings, and the central core. Every SVG segment is separately wired for coloring, hover feedback, reset, randomize, and export.</p>
+          </div>
+          <div className="grid gap-8 lg:grid-cols-[1.2fr_.8fr]">
+            <div className="rounded-[2rem] border border-[#C5A059]/25 bg-[#0C1B13] p-4 sm:p-8">
+              <svg ref={svgRef} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" role="img" aria-label="Interactive Athapookkalam floral mandala" className="mx-auto aspect-square w-full max-w-[640px] rounded-full bg-[#0C1B13] drop-shadow-2xl">
+                <circle cx="250" cy="250" r="242" fill="#0C1B13" stroke="#C5A059" strokeWidth="2" />
+                {segments.map((segment) => (
+                  <path key={segment.id} d={segment.path} fill={colors[segment.id]} stroke="#0C1B13" strokeWidth="2.2" className="cursor-pointer transition duration-200 hover:brightness-125 hover:drop-shadow-[0_0_10px_rgba(197,160,89,.75)]" onClick={() => setColors((prev) => ({ ...prev, [segment.id]: selected.color }))} />
+                ))}
+                <circle cx="250" cy="250" r="27" fill={colors.core ?? "#C5A059"} stroke="#0C1B13" strokeWidth="3" className="cursor-pointer transition hover:brightness-125" onClick={() => setColors((prev) => ({ ...prev, core: selected.color }))} />
+                <circle cx="250" cy="250" r="10" fill="#0C1B13" stroke="#FDFBF7" strokeWidth="2" />
+              </svg>
             </div>
-            <Link href="/games" className="flex items-center gap-1.5 text-neon-blue text-sm font-bold hover:gap-3 transition-all">
-              View All Games <ChevronRight size={16} />
-            </Link>
-          </motion.div>
-
-          <motion.div
-            variants={container}
-            initial="hidden"
-            whileInView="visible"
-            viewport={{ once: true }}
-            className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
-          >
-            {FEATURED_GAMES.map((game) => (
-              <motion.div key={game.id} variants={item}>
-                <Link href={`/games/${game.id}`}>
-                  <div className="glass-card overflow-hidden group cursor-pointer h-full flex flex-col">
-                    <div className={`h-36 bg-gradient-to-br ${game.color} flex items-center justify-center relative`}>
-                      <span className="text-5xl group-hover:scale-125 transition-transform duration-300">{game.emoji}</span>
-                      <div className="absolute top-3 right-3">
-                        <span className={`badge ${game.difficulty === "Easy" ? "badge-green" : game.difficulty === "Medium" ? "badge-orange" : "badge-purple"}`}>
-                          {game.difficulty}
-                        </span>
-                      </div>
-                    </div>
-                    <div className="p-5 flex-grow flex flex-col">
-                      <h3 className="text-lg font-bold text-white mb-1.5">{game.name}</h3>
-                      <p className="text-gray-500 text-sm mb-4 flex-grow leading-relaxed">{game.desc}</p>
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs text-gray-600 flex items-center gap-1">
-                          <Users size={12} /> {game.players} players
-                        </span>
-                        <span className="text-neon-blue text-sm font-bold flex items-center gap-1 group-hover:translate-x-1 transition-transform">
-                          Play <ArrowRight size={14} />
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </motion.div>
+            <aside className="rounded-[2rem] border border-[#C5A059]/25 bg-[#0C1B13]/72 p-6">
+              <h3 className="font-serif text-3xl">Flower palette</h3>
+              <div className="mt-6 grid gap-3">
+                {FLOWERS.map((flower) => (
+                  <button key={flower.name} onClick={() => setSelected(flower)} className={`flex items-center gap-4 rounded-2xl border p-3 text-left transition ${selected.name === flower.name ? "border-[#C5A059] bg-[#C5A059]/10 ring-2 ring-[#C5A059]" : "border-[#FDFBF7]/12 hover:border-[#C5A059]/60"}`}>
+                    <span className="h-10 w-10 shrink-0 rounded-full border border-[#0C1B13] shadow-inner" style={{ backgroundColor: flower.color }} />
+                    <span><span className="block font-bold text-[#FDFBF7]">{flower.name}</span><span className="text-sm text-[#FDFBF7]/55">{flower.note} · {flower.color}</span></span>
+                  </button>
+                ))}
+              </div>
+              <div className="mt-7 grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
+                <button onClick={() => setColors(initialColors)} className="rounded-full border border-[#FDFBF7]/18 px-5 py-3 font-bold hover:border-[#C5A059]">Reset Canvas</button>
+                <button onClick={randomize} className="rounded-full bg-[#D97706] px-5 py-3 font-bold text-[#0C1B13] hover:bg-[#C5A059]">Randomize Traditional Palette</button>
+                <button onClick={downloadPng} className="rounded-full bg-[#C5A059] px-5 py-3 font-bold text-[#0C1B13] hover:bg-[#D97706]">Export / Download PNG</button>
+                <button onClick={downloadSvg} className="rounded-full border border-[#C5A059]/50 px-5 py-3 font-bold text-[#C5A059] hover:bg-[#C5A059] hover:text-[#0C1B13]">Download SVG</button>
+              </div>
+            </aside>
+          </div>
         </div>
       </section>
 
-      {/* ═══════════════════════ CTA ═══════════════════════ */}
-      <section className="py-28 relative">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <motion.div
-            initial={{ y: 20, opacity: 0, scale: 0.98 }}
-            whileInView={{ y: 0, opacity: 1, scale: 1 }}
-            viewport={{ once: true }}
-            className="gradient-border p-12 sm:p-16"
-          >
-            <Gamepad2 size={40} className="mx-auto text-neon-purple mb-6" />
-            <h2 className="text-3xl sm:text-4xl font-black mb-4">Ready to Play?</h2>
-            <p className="text-gray-400 mb-8 max-w-md mx-auto">
-              Join thousands of players competing on Nexus. Create your free account and start climbing the leaderboards today.
-            </p>
-            <Link href="/register">
-              <button className="btn-glow text-white flex items-center gap-2 mx-auto">
-                Get Started Free <ArrowRight size={20} />
-              </button>
-            </Link>
-          </motion.div>
-        </div>
-      </section>
+      <section id="timeline" className="py-24"><div className="mx-auto max-w-7xl px-5 lg:px-8"><p className="text-sm font-bold uppercase tracking-[0.32em] text-[#C5A059]">Atham to Thiruvonam</p><h2 className="mt-4 font-serif text-5xl">The 10 Days Timeline</h2><div className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-5">{TIMELINE.map(([day, copy], i) => <article key={day} className="group rounded-[1.5rem] border border-[#C5A059]/15 bg-[#14281D]/70 p-5 transition hover:-translate-y-1 hover:border-[#C5A059]/60"><span className="text-sm text-[#C5A059]">{String(i + 1).padStart(2, "0")}</span><h3 className="mt-4 font-serif text-2xl">{day}</h3><p className="mt-3 text-sm leading-6 text-[#FDFBF7]/65">{copy}</p></article>)}</div></div></section>
+
+      <section id="sadhya" className="bg-[#FDFBF7] py-24 text-[#0C1B13]"><div className="mx-auto grid max-w-7xl gap-12 px-5 lg:grid-cols-[.85fr_1.15fr] lg:px-8"><div><p className="text-sm font-black uppercase tracking-[0.32em] text-[#D97706]">Grand Sadhya Showcase</p><h2 className="mt-4 font-serif text-5xl">26 dishes, one banana leaf, a choreography of taste.</h2><div className="mt-10 grid grid-cols-3 gap-4"><div><b className="font-serif text-5xl">26</b><p className="text-sm uppercase tracking-widest">Dishes</p></div><div><b className="font-serif text-5xl">6</b><p className="text-sm uppercase tracking-widest">Tastes</p></div><div><b className="font-serif text-5xl">1</b><p className="text-sm uppercase tracking-widest">Leaf</p></div></div></div><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{DISHES.map((dish, i) => <div key={dish} className="rounded-2xl border border-[#0C1B13]/10 bg-white px-4 py-3 shadow-sm"><span className="mr-3 text-xs font-bold text-[#D97706]">{String(i + 1).padStart(2, "0")}</span>{dish}</div>)}</div></div></section>
+
+      <section id="culture" className="py-24"><div className="mx-auto max-w-7xl px-5 lg:px-8"><div className="grid gap-6 lg:grid-cols-2"><article className="group min-h-[520px] overflow-hidden rounded-[2rem] border border-[#C5A059]/20 bg-[#14281D]"><div className="h-72 bg-[url('https://images.unsplash.com/photo-1593693411515-c20261bcad6e?auto=format&fit=crop&w=1200&q=85')] bg-cover bg-center transition duration-700 group-hover:scale-105" /><div className="p-8"><p className="text-sm uppercase tracking-[0.3em] text-[#C5A059]">Vallam Kali</p><h3 className="mt-3 font-serif text-4xl">Snake boats as living sculpture.</h3><p className="mt-4 leading-7 text-[#FDFBF7]/68">Rhythm, oars, water, and collective breath transform the backwaters into a ceremonial arena.</p></div></article><article className="group min-h-[520px] overflow-hidden rounded-[2rem] border border-[#C5A059]/20 bg-[#14281D]"><div className="h-72 bg-[url('https://images.unsplash.com/photo-1631096650036-f3c740f86548?auto=format&fit=crop&w=1200&q=85')] bg-cover bg-center transition duration-700 group-hover:scale-105" /><div className="p-8"><p className="text-sm uppercase tracking-[0.3em] text-[#D97706]">Pulikali</p><h3 className="mt-3 font-serif text-4xl">Tiger play, painted with joy.</h3><p className="mt-4 leading-7 text-[#FDFBF7]/68">Bodies become folklore through percussion, movement, ochre pigment, and street theatre.</p></div></article></div></div></section>
     </div>
   )
 }
