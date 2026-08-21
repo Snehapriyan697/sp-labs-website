@@ -3,7 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { motion, AnimatePresence } from "framer-motion"
-import { Gamepad2, Trophy, User, LogIn, Menu, X, LayoutDashboard } from "lucide-react"
+import { Gamepad2, Trophy, User, LogIn, Menu, X, LayoutDashboard, Swords } from "lucide-react"
 import { useState } from "react"
 
 const NAV_LINKS = [
@@ -25,13 +25,13 @@ export default function Navbar() {
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2.5" onClick={() => setMobileOpen(false)}>
               <div className="relative">
-                <div className="absolute inset-0 bg-neon-purple/30 rounded-lg blur-md" />
-                <div className="relative bg-gaming-surface border border-neon-purple/30 rounded-lg p-1.5">
-                  <Gamepad2 size={22} className="text-neon-purple" />
+                <div className="absolute inset-0 bg-sakura/30 rounded-lg blur-md" />
+                <div className="relative bg-gaming-surface border border-sakura/30 rounded-lg p-1.5">
+                  <Swords size={22} className="text-sakura" />
                 </div>
               </div>
               <span className="font-extrabold text-xl tracking-wider uppercase hidden sm:block">
-                <span className="neon-text">Nexus</span>
+                <span className="neon-text">Ronin Nexus</span>
               </span>
             </Link>
 
@@ -55,7 +55,7 @@ export default function Navbar() {
                     {isActive && (
                       <motion.div
                         layoutId="nav-active"
-                        className="absolute inset-0 rounded-xl border border-neon-blue/30 bg-neon-blue/5"
+                        className="absolute inset-0 rounded-xl border border-sakura/30 bg-sakura/5"
                         transition={{ type: "spring", stiffness: 380, damping: 30 }}
                         style={{ zIndex: -1 }}
                       />
@@ -68,14 +68,14 @@ export default function Navbar() {
             {/* Right: Login + Mobile Toggle */}
             <div className="flex items-center gap-3">
               <Link href="/login" className="hidden sm:block">
-                <button className="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold border border-neon-purple/30 text-neon-purple hover:bg-neon-purple/10 transition-all duration-200">
+                <button className="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold border border-sakura/30 text-sakura hover:bg-sakura/10 transition-all duration-200">
                   <LogIn size={16} />
                   Login
                 </button>
               </Link>
 
               <Link href="/register" className="hidden sm:block">
-                <button className="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-neon-purple to-neon-blue text-white shadow-[0_0_15px_rgba(179,71,234,0.2)] hover:shadow-[0_0_25px_rgba(179,71,234,0.4)] transition-all duration-200">
+                <button className="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-bold bg-gradient-to-r from-sakura to-lantern text-white shadow-[0_0_15px_rgba(255,83,123,0.24)] hover:shadow-[0_0_25px_rgba(255,83,123,0.42)] transition-all duration-200">
                   Sign Up
                 </button>
               </Link>
@@ -114,7 +114,7 @@ export default function Navbar() {
                     onClick={() => setMobileOpen(false)}
                     className={`flex items-center gap-3 px-4 py-3.5 rounded-xl text-base font-medium transition-all ${
                       isActive
-                        ? "text-white bg-neon-blue/10 border border-neon-blue/20"
+                        ? "text-white bg-sakura/10 border border-sakura/20"
                         : "text-gray-400 hover:text-white hover:bg-white/5"
                     }`}
                   >
@@ -126,13 +126,13 @@ export default function Navbar() {
 
               <div className="border-t border-gaming-border/30 mt-4 pt-4 flex flex-col gap-2">
                 <Link href="/login" onClick={() => setMobileOpen(false)}>
-                  <button className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-base font-semibold border border-neon-purple/30 text-neon-purple hover:bg-neon-purple/10 transition-all">
+                  <button className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-base font-semibold border border-sakura/30 text-sakura hover:bg-sakura/10 transition-all">
                     <LogIn size={18} />
                     Login
                   </button>
                 </Link>
                 <Link href="/register" onClick={() => setMobileOpen(false)}>
-                  <button className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-base font-bold bg-gradient-to-r from-neon-purple to-neon-blue text-white transition-all">
+                  <button className="w-full flex items-center justify-center gap-2 px-5 py-3 rounded-xl text-base font-bold bg-gradient-to-r from-sakura to-lantern text-white transition-all">
                     Sign Up Free
                   </button>
                 </Link>

@@ -1,5 +1,5 @@
 import Link from "next/link"
-import { Gamepad2, Code, Share2, MessageSquare, Heart } from "lucide-react"
+import { Code, Share2, MessageSquare, Heart, Swords } from "lucide-react"
 
 export default function Footer() {
   return (
@@ -9,15 +9,15 @@ export default function Footer() {
           {/* Brand */}
           <div className="col-span-1 md:col-span-2">
             <Link href="/" className="flex items-center gap-2.5 mb-5">
-              <div className="bg-gaming-surface border border-neon-purple/30 rounded-lg p-1.5">
-                <Gamepad2 size={22} className="text-neon-purple" />
+              <div className="bg-gaming-surface border border-sakura/30 rounded-lg p-1.5">
+                <Swords size={22} className="text-sakura" />
               </div>
               <span className="font-extrabold text-xl tracking-wider uppercase neon-text">
-                Nexus Gaming
+                Ronin Nexus
               </span>
             </Link>
             <p className="text-gray-500 text-sm max-w-sm leading-relaxed">
-              The ultimate browser-based gaming platform. Play classic mini-games, compete on global leaderboards, earn XP, and unlock achievements — completely free.
+              An anime samurai-era browser gaming portal. Enter moonlit trials, chase honor scores, earn XP, and rise through the clan leaderboard — completely free.
             </p>
           </div>
 
@@ -25,10 +25,10 @@ export default function Footer() {
           <div>
             <h3 className="font-bold text-sm uppercase tracking-wider text-gray-300 mb-5">Platform</h3>
             <ul className="space-y-3 text-sm text-gray-500">
-              <li><Link href="/games" className="hover:text-neon-blue transition-colors">Game Library</Link></li>
-              <li><Link href="/leaderboard" className="hover:text-neon-blue transition-colors">Leaderboard</Link></li>
-              <li><Link href="/dashboard" className="hover:text-neon-blue transition-colors">Dashboard</Link></li>
-              <li><Link href="/profile" className="hover:text-neon-blue transition-colors">Profile</Link></li>
+              <li><Link href="/games" className="hover:text-sakura transition-colors">Dojo Trials</Link></li>
+              <li><Link href="/leaderboard" className="hover:text-sakura transition-colors">Honor Board</Link></li>
+              <li><Link href="/dashboard" className="hover:text-sakura transition-colors">Warrior Hall</Link></li>
+              <li><Link href="/profile" className="hover:text-sakura transition-colors">Profile Crest</Link></li>
             </ul>
           </div>
 
@@ -50,7 +50,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-12 pt-8 border-t border-gaming-border/20 flex flex-col sm:flex-row justify-between items-center gap-4 text-xs text-gray-600">
-          <p>&copy; {new Date().getFullYear()} Nexus Gaming. All rights reserved.</p>
+          <p>&copy; {new Date().getFullYear()} Ronin Nexus. All rights reserved.</p>
           <p className="flex items-center gap-1">
             Built with <Heart size={12} className="text-neon-pink" /> by SP Labs
           </p>
